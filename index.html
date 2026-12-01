@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<title>CF26 · ORBIT Stage · LX</title>
+<style>
+  :root{
+    --bg:#0a0c10; --bg2:#10131a; --card:#151922; --card2:#1b2030; --line:#262c3b;
+    --text:#e9ecf2; --muted:#8a93a6; --dim:#5d6578;
+    --lx:#ffb020; --lx-soft:rgba(255,176,32,.12);
+    --prog:#ff4fa3; --prog-soft:rgba(255,79,163,.13);
+    --vx:#36c5f0; --vx-soft:rgba(54,197,240,.12);
+    --show:#3ddc84; --show-soft:rgba(61,220,132,.12);
+    --artist:#8b8cff; --artist-soft:rgba(139,140,255,.14);
+    --warn:#ff6b4a; --warn-soft:rgba(255,107,74,.12);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang HK","Noto Sans CJK TC",sans-serif;
+    -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.45}
+  a{color:inherit}
+  .t{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px 80px}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:20;background:rgba(10,12,16,.92);backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .hrow{max-width:1100px;margin:0 auto;padding:12px 16px 8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+  .beam{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff3d1 0 18%,var(--lx) 40%,rgba(255,176,32,0) 72%);box-shadow:0 0 18px rgba(255,176,32,.55)}
+  .logo small{display:block;font-weight:500;color:var(--muted);font-size:12px;letter-spacing:.04em}
+  .spacer{flex:1}
+  .toggle{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;padding:7px 12px;border-radius:999px;
+    border:1px solid var(--line);background:var(--bg2);font-size:13px;color:var(--muted)}
+  .toggle .sw{width:30px;height:18px;border-radius:9px;background:#2a3142;position:relative;transition:.2s}
+  .toggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#aab;transition:.2s}
+  .toggle.on{color:var(--lx);border-color:rgba(255,176,32,.5);background:var(--lx-soft)}
+  .toggle.on .sw{background:var(--lx)}
+  .toggle.on .sw::after{left:14px;background:#1a1200}
+  nav.tabs{max-width:1100px;margin:0 auto;padding:0 12px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;border:1px solid var(--line);background:var(--bg2);color:var(--muted);border-radius:10px;
+    padding:7px 12px;font-size:13px;cursor:pointer;text-align:left;line-height:1.2}
+  .tab b{display:block;color:var(--text);font-size:14px}
+  .tab.active{background:var(--lx);border-color:var(--lx);color:#2a1b00}
+  .tab.active b{color:#1a1000}
+  .tab .tag{font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+  .tab .today{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--show);margin-left:5px;vertical-align:middle}
+
+  /* Now bar */
+  .nowbar{margin:16px 0 0;padding:12px 14px;border-radius:var(--radius);background:linear-gradient(90deg,rgba(61,220,132,.14),rgba(61,220,132,.03));
+    border:1px solid rgba(61,220,132,.35);display:none;gap:14px;flex-wrap:wrap;align-items:center}
+  .nowbar.show{display:flex}
+  .nowbar .clock{font-size:22px;font-weight:700}
+  .nowbar .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--show)}
+  .nowbar .item{min-width:180px}
+
+  /* Day hero */
+  .hero{margin-top:18px;padding:18px;border-radius:var(--radius);background:var(--card);border:1px solid var(--line)}
+  .hero h1{margin:0;font-size:24px;letter-spacing:-.01em}
+  .hero .sub{color:var(--muted);margin-top:2px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}
+  .fact{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .fact .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .fact .v{font-size:17px;font-weight:650;margin-top:2px}
+  .fact .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .fact.lx{border-color:rgba(255,176,32,.35);background:var(--lx-soft)} .fact.lx .k{color:var(--lx)}
+  .fact.you{border-color:rgba(255,176,32,.6)}
+  .fact.doors{border-color:rgba(61,220,132,.35);background:var(--show-soft)} .fact.doors .k{color:var(--show)}
+
+  h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:28px 0 10px;display:flex;align-items:center;gap:10px}
+  h2.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .chip{border:1px solid var(--line);background:var(--bg2);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}
+  .chip.on{color:var(--text);border-color:#4a536a;background:var(--card2)}
+
+  /* Timeline */
+  .tl{border-radius:var(--radius);background:var(--card);border:1px solid var(--line);overflow:hidden}
+  .ev{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--line);position:relative}
+  .ev:first-child{border-top:0}
+  .ev::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:transparent}
+  .ev .tm{font-weight:650;font-size:14px;white-space:nowrap}
+  .ev .tm small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+  .ev .tx{font-size:14px}
+  .ev .tx .who{color:var(--muted);font-size:12.5px;margin-top:1px}
+  .ev.k-lx::before{background:var(--lx)} .ev.k-lx{background:linear-gradient(90deg,var(--lx-soft),transparent 60%)}
+  .ev.k-lx .tm{color:var(--lx)}
+  .ev.k-you::before{background:var(--lx)} .ev.k-you{background:linear-gradient(90deg,rgba(255,176,32,.2),transparent 70%)}
+  .ev.k-you .tm{color:var(--lx)}
+  .ev.k-prog::before{background:var(--prog)} .ev.k-prog{background:linear-gradient(90deg,var(--prog-soft),transparent 60%)}
+  .ev.k-prog .tm{color:var(--prog)}
+  .ev.k-vx::before{background:var(--vx)} .ev.k-vx .tm{color:var(--vx)}
+  .ev.k-show::before{background:var(--show)} .ev.k-show{background:linear-gradient(90deg,var(--show-soft),transparent 55%)}
+  .ev.k-show .tm{color:var(--show)}
+  .ev.k-check::before{background:#5d6b8a}
+  .ev.k-mile{background:var(--bg2)} .ev.k-mile .tx{font-weight:700;letter-spacing:.02em}
+  .ev.k-gen .tx,.ev.k-crew .tx{color:#c3c9d6}
+  .ev.k-gen .tm,.ev.k-crew .tm{color:var(--muted)}
+  .ev.artistband{opacity:.55}
+  .ev.now{outline:2px solid var(--show);outline-offset:-2px}
+  .ev.past{opacity:.38}
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;margin-right:6px;vertical-align:1px}
+  .p-you{background:var(--lx);color:#1a1000}
+  .p-artist{background:var(--artist-soft);color:var(--artist);border:1px solid rgba(139,140,255,.4)}
+  .p-prog{background:var(--prog-soft);color:var(--prog);border:1px solid rgba(255,79,163,.4)}
+  .p-floor{background:var(--lx-soft);color:var(--lx);border:1px solid rgba(255,176,32,.4)}
+  .p-warn{background:var(--warn-soft);color:var(--warn);border:1px solid rgba(255,107,74,.45)}
+  .p-new{background:var(--warn-soft);color:var(--warn)}
+  .p-ok{background:var(--show-soft);color:var(--show)}
+
+  /* Band cards */
+  .bands{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+  .band{scroll-margin-top:140px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+  .band.mine{border-color:rgba(255,176,32,.55);box-shadow:0 0 0 1px rgba(255,176,32,.12),0 8px 30px -18px rgba(255,176,32,.6)}
+  .band .top{padding:14px 14px 10px;display:flex;gap:12px;align-items:flex-start}
+  .band .slot{min-width:72px;text-align:center;padding:8px 6px;border-radius:10px;background:var(--bg2);border:1px solid var(--line)}
+  .band.mine .slot{background:var(--lx-soft);border-color:rgba(255,176,32,.4)}
+  .band .slot .st{font-size:20px;font-weight:750;line-height:1}
+  .band .slot .en{font-size:12px;color:var(--muted);margin-top:4px}
+  .band .slot .ln{font-size:11px;color:var(--muted)}
+  .band h3{margin:0 0 6px;font-size:18px;line-height:1.2}
+  .band .badges{display:flex;flex-wrap:wrap;gap:5px}
+  .band .badges .pill{margin:0}
+  .band .run{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+  .band .run div{padding:8px 8px;border-left:1px solid var(--line);font-size:12.5px}
+  .band .run div:first-child{border-left:0}
+  .band .run .k{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .band .run .v{font-weight:650}
+  .band .body{padding:10px 14px 14px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .row{display:grid;grid-template-columns:86px 1fr;gap:10px;font-size:13.5px}
+  .row .k{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding-top:2px}
+  .row.lx .k{color:var(--lx)}
+  .row.prog .k{color:var(--prog)}
+  .row.vx .k{color:var(--vx)}
+  .row .v a{color:var(--text);text-decoration-color:var(--dim)}
+  .ldbox{padding:9px 11px;border-radius:10px;font-size:13.5px}
+  .ldbox.you{background:var(--lx);color:#1a1000;font-weight:650}
+  .ldbox.you small{display:block;font-weight:500;opacity:.8}
+  .ldbox.artist{background:var(--artist-soft);border:1px solid rgba(139,140,255,.35)}
+  .ldbox.artist b{color:var(--artist)}
+  .flag{font-size:12.5px;padding:8px 10px;border-radius:9px;background:var(--warn-soft);border:1px solid rgba(255,107,74,.35);color:#ffc2b4}
+  .foot{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+  .foot a{color:var(--muted)}
+
+  /* Overview */
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+  .pcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--prog);border-radius:var(--radius);padding:12px 14px;cursor:pointer}
+  .pcard.flr{border-left-color:var(--lx)}
+  .pcard .when{font-size:12px;color:var(--prog);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  .pcard.flr .when{color:var(--lx)}
+  .pcard .big{font-size:22px;font-weight:750;margin:2px 0}
+  .pcard .nm{font-size:16px;font-weight:650}
+  .pcard .d{font-size:13px;color:var(--muted);margin-top:4px}
+  .mylist{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .myday{padding:10px 14px;border-top:1px solid var(--line)}
+  .myday:first-child{border-top:0}
+  .myday .dh{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--lx);font-weight:700;margin-bottom:4px}
+  .myrow{display:flex;gap:10px;padding:4px 0;font-size:14px;cursor:pointer}
+  .myrow .t{color:var(--lx);font-weight:650;min-width:96px}
+  .myrow .n{flex:1}
+  .myrow .m{color:var(--muted);font-size:12.5px}
+  .flags{display:flex;flex-direction:column;gap:8px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .src{font-size:12px;color:var(--dim);margin-top:30px;line-height:1.6}
+  .hidden{display:none!important}
+
+  @media (max-width:560px){
+    .ev{grid-template-columns:62px 1fr;gap:10px;padding:9px 12px}
+    .bands{grid-template-columns:1fr}
+    .band .run{grid-template-columns:repeat(2,1fr)}
+    .band .run div:nth-child(3){border-left:0}
+    .band .run div:nth-child(n+3){border-top:1px solid var(--line)}
+    .hero h1{font-size:21px}
+    .logo small{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo"><div class="beam"></div><div>CF26 · ORBIT Stage · LX<small>2nd stage · Festival LD: Nicolas</small></div></div>
+    <div class="spacer"></div>
+    <div class="toggle" id="mineToggle" role="switch" aria-checked="false"><span class="sw"></span><span>My shows only</span></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<main class="wrap">
+  <div class="nowbar" id="nowbar"></div>
+  <div id="view"></div>
+  <div class="src">
+    Sources: CF26 LineUp BandInfo (LineUp_Contact_Info + 2ND STAGE TIMINGS) and CF26 Onsite Schedule (ALL_SITE), read 1 Dec 2026. 2nd Stage Onsite Schedule PDF (27 Nov) used as backup. Band timings follow the LineUp sheet. Always check the live sheets for last-minute changes.
+  </div>
+</main>
+
+<script>
+/* ============================== DATA ============================== */
+const DAYS = [
+  {id:'ovw', tab:'Overview', tag:'LX summary'},
+  {id:'wed', date:'2026-12-02', tab:'Wed 2', tag:'Build', title:'Wednesday 2 December', sub:'Build day 1 · LX delivery and set up',
+    you:'08:00 – 21:00', lxShift:{t:'08:00 – 21:00', s:'Day Shift 1 · Delivery & set up · 10 crew · 1x boom lift, 1x forklift'}},
+  {id:'thu', date:'2026-12-03', tab:'Thu 3', tag:'Build', title:'Thursday 3 December', sub:'Build day 2 · FOH + backstage · tech ready 19:00',
+    you:'14:00 – 23:00', lxShift:{t:'14:00 – 23:00', s:'Day Shift 2 · FOH + backstage · 10 crew · 1x boom lift, 1x forklift'}},
+  {id:'fri', date:'2026-12-04', tab:'Fri 4', tag:'Show 1', title:'Friday 4 December', sub:'Show day 1 · 3 bands', doors:'17:00',
+    you:'09:00', lxShift:{t:'09:00', s:'Day Shift 3 · Show day 1 · 6 crew. Overnight programming 23:00 – 04:00'}},
+  {id:'sat', date:'2026-12-05', tab:'Sat 5', tag:'Show 2', title:'Saturday 5 December', sub:'Show day 2 · 6 bands', doors:'13:00',
+    you:'11:00 – 23:00', lxShift:{t:'11:00 – 23:00', s:'Day Shift 4 · Show day 2 · 6 crew. Overnight programming 23:00 – 02:00'}},
+  {id:'sun', date:'2026-12-06', tab:'Sun 6', tag:'Show 3', title:'Sunday 6 December', sub:'Show day 3 · 5 bands · load out overnight', doors:'13:00',
+    you:'11:00 – 23:00', lxShift:{t:'07:30 – 23:00', s:'Day Shift 5 · Show day 3 · 6 crew. Night Shift 2 load out 23:00 – 08:00'}},
+];
+
+/* Non-band events. k: you | lx | prog | vx | show | check | mile | crew | gen */
+const EVENTS = {
+  wed:[
+    {s:'07:30', k:'crew', x:'PM 2nd stage on site', w:'Song'},
+    {s:'08:00', k:'crew', x:'Stage Manager team + audio operator on site', w:'Rene · 4'},
+    {s:'08:00', e:'21:00', k:'you', x:'You on site (Festival LD)'},
+    {s:'08:00', e:'21:00', k:'lx', x:'LX Day Shift 1: delivery and set up', w:'Show B. · HOD Sze F · 10 crew · 1x boom lift, 1x forklift'},
+    {s:'08:00', e:'20:00', k:'gen', x:'MegaForce crew on standby', w:'Meike · 6'},
+    {s:'10:00', e:'21:00', k:'gen', x:'Audio gear load in and set up', w:'Show B. · Patrick F. · 1x forklift'},
+    {s:'13:00', k:'gen', x:'Backline load in to storage', w:'Eugenie T. · 4'},
+    {s:'13:00', e:'16:30', k:'gen', x:'Risers team set up (wing)', w:'A-Team · Steve C'},
+    {s:'16:00', k:'gen', x:'PA speakers finish set up', w:'Show B.'},
+    {s:'16:00', e:'20:00', k:'gen', x:'Scrim set up on PA tower', w:'Senko'},
+    {s:'16:00', e:'23:59', k:'gen', x:'Work light tower for night work', w:'AP Rentals'},
+    {s:'17:00', e:'21:00', k:'vx', x:'VX Day Shift 1: delivery and set up', w:'CT · HOD Hin · 4 crew'},
+    {s:'21:00', k:'mile', x:'Target of the day: LX all set · VX set and tested · Audio MON/FOH + PA set and tested (not tuned)'},
+  ],
+  thu:[
+    {s:'08:30', k:'crew', x:'PM 2nd stage on site', w:'Song'},
+    {s:'09:00', k:'crew', x:'Stage Manager team + audio operator on site', w:'Rene · 4'},
+    {s:'09:00', e:'14:00', k:'lx', x:'Rigger: stage curtain installation (Main stage → 2nd stage)', w:'Rigging Access · PM Song'},
+    {s:'09:00', e:'16:00', k:'gen', x:'Backline set up on stage', w:'Eugenie T. · 4'},
+    {s:'09:00', e:'18:00', k:'gen', x:'Audio continue set up · PA tuning (time TBC)', w:'Patrick F.'},
+    {s:'10:30', e:'20:00', k:'gen', x:'Scrims for FOH', w:'Senko'},
+    {s:'14:00', e:'23:00', k:'you', x:'You on site (Festival LD)'},
+    {s:'14:00', e:'23:00', k:'lx', x:'LX Day Shift 2: FOH + backstage', w:'Show B. · HOD Sze F · 10 crew · 1x boom lift, 1x forklift'},
+    {s:'14:00', e:'15:00', k:'lx', x:'Cable protector, stage to FOH', w:'HOD Sze F'},
+    {s:'14:00', e:'15:00', k:'gen', x:'EPD inspection', w:'PM Peter G.'},
+    {s:'16:00', k:'vx', x:'Video crew arrive', w:'CT · HOD Hin · 8'},
+    {s:'16:00', e:'02:00', k:'vx', x:'VX Night Shift 1: band extras', w:'CT · HOD Hin'},
+    {s:'16:00', k:'gen', x:'Event capture: Cheer Chen SW/CAM package load in (except 2 cams at FOH)', w:'Polygon · Alex · 2'},
+    {s:'16:00', e:'17:00', k:'gen', x:'Power load test, all music stages', w:'PM Peter G.'},
+    {s:'17:30', e:'18:00', k:'gen', x:'PMs and SM meeting with security: show stop protocol'},
+    {s:'19:00', k:'mile', x:'ORBIT STAGE: ALL TECH TESTED AND READY'},
+    {s:'19:30', e:'20:30', k:'gen', x:'Sound monitoring test, all stages on standby', w:'PGT leads'},
+    {s:'20:00', e:'23:00', k:'prog', x:'Sofi Tukker: LD programming (TBC)', w:'Artist LD Jeff · stage needed', band:'st'},
+    {s:'23:00', k:'mile', x:'All finished, everyone leaves site'},
+  ],
+  fri:[
+    {s:'07:30', k:'crew', x:'PM, SM team, audio, backline (4), risers crews on site', w:'Song · Rene · Patrick F. · Lik C · Steve C'},
+    {s:'09:00', k:'you', x:'You on site (Festival LD)'},
+    {s:'09:00', k:'lx', x:'LX Day Shift 3: show day 1', w:'Show B. · HOD Sze F · 6 crew'},
+    {s:'09:00', k:'vx', x:'Video crew arrive', w:'CT · HOD Hin · 8'},
+    {s:'10:00', k:'crew', x:'2x runners call', w:'Po M.'},
+    {s:'17:00', k:'mile', x:'DOORS OPEN (PA closed)'},
+    {s:'22:15', k:'mile', x:'SHOW FINISH'},
+    {s:'22:30', e:'00:30', k:'gen', x:'Risers reset', w:'A-Team'},
+    {s:'22:30', k:'gen', x:'Event capture: 2x cams at FOH set up (Cheer Chen)', w:'Polygon · 2'},
+    {s:'22:35', k:'lx', x:'Build Sleaford Mods floor package on the wing', w:'HOD Sze F · 4 crew', band:'sm'},
+    {s:'23:00', e:'04:00', k:'lx', x:'Overnight programming window: Cheer Chen, then Sleaford Mods', w:'Show B. · HOD Sze F · 4 crew'},
+    {s:'23:00', e:'02:00', k:'prog', x:'Cheer Chen: LX + VX tech check and programming (3h). Stage MUST be cleared', w:'Artist LD 孫建峰 (Sun Jianfeng) · VJ 楊秀敏', band:'cc'},
+    {s:'23:00', e:'01:00', k:'gen', x:'Cheer Chen audio tech check, console setting (no PA)', w:'SM Rene'},
+    {s:'23:15', k:'gen', x:'FOH DiGiCo Quantum5 set up (Cheer Chen)', w:'Show B. · 1x forklift'},
+    {s:'02:00', e:'04:00', k:'prog', x:'Sleaford Mods: LD programming (2h)', w:'Artist LD William Tom Mackey', band:'sm'},
+  ],
+  sat:[
+    {s:'07:30', k:'crew', x:'PM, SM team, audio, backline (4), risers crews on site', w:'Song · Rene · Patrick F. · Lik C · Steve C'},
+    {s:'08:30', k:'crew', x:'Cheer Chen translator on site', w:'PM Song'},
+    {s:'09:00', k:'vx', x:'Video crew arrive', w:'CT · HOD Hin · 8'},
+    {s:'10:00', k:'crew', x:'2x runners call', w:'Po M.'},
+    {s:'11:00', e:'23:00', k:'you', x:'You on site (Festival LD)'},
+    {s:'11:00', e:'23:00', k:'lx', x:'LX Day Shift 4: show day 2', w:'Show B. · HOD Sze F · 6 crew'},
+    {s:'13:00', k:'mile', x:'DOORS OPEN (PA closed)'},
+    {s:'22:35', k:'mile', x:'SHOW FINISH'},
+    {s:'22:35', k:'lx', x:'Build JAMC LX floor package on stage', w:'HOD Sze F · 4 crew', band:'jm'},
+    {s:'22:35', k:'gen', x:'Risers changeover / reset · FOH Q5 dismantle · event capture cameras dismantle', w:'A-Team · Show B. · Polygon'},
+    {s:'23:00', e:'02:00', k:'prog', x:'JAMC: overnight LD programming (3h)', w:'Artist LD Niall Hannell · only on the Onsite schedule, see flags', band:'jm'},
+    {s:'23:30', k:'gen', x:'Audio, backline, risers, video, event capture finish and go'},
+  ],
+  sun:[
+    {s:'07:00', k:'crew', x:'Backline crew on site', w:'BLS · Lik C · 4'},
+    {s:'07:30', k:'crew', x:'PM, SM team, audio, risers crews on site', w:'Song · Rene · Patrick F. · Steve C'},
+    {s:'07:30', e:'23:00', k:'lx', x:'LX Day Shift 5: show day 3', w:'Show B. · HOD Sze F · 6 crew'},
+    {s:'09:00', e:'13:00', k:'prog', x:'JAMC: light programming (4h), during their set up / soundcheck', w:'Artist LD Niall Hannell', band:'jm'},
+    {s:'10:00', k:'crew', x:'2x runners call', w:'Po M.'},
+    {s:'11:00', e:'23:00', k:'you', x:'You on site (Festival LD)'},
+    {s:'11:00', k:'vx', x:'Video crew arrive', w:'CT · HOD Hin'},
+    {s:'13:00', k:'mile', x:'DOORS OPEN (PA closed)'},
+    {s:'21:45', k:'mile', x:'2nd STAGE SHOW FINISH'},
+    {s:'23:00', e:'08:00', k:'lx', x:'LX Night Shift 2: load out', w:'Show B. · HOD Sze F · 10 crew · 1x boom lift, 1x forklift'},
+    {s:'23:00', e:'05:00', k:'vx', x:'Video wall dismantle', w:'CT · HOD Hin'},
+    {s:'06:30', nx:true, k:'mile', x:'Mon 7 Dec: ALL OUT · roof / stage ready for dismantle'},
+  ],
+};
+
+/* Bands. ld: 'fest' (you) or 'artist' */
+const BANDS = [
+  // ---------- FRIDAY ----------
+  {id:'gl', day:'fri', n:3, name:'Goodnight Lillie', status:'Confirmed', ld:'fest',
+    crew:'13:00', wings:['13:15','14:30'], stage:['14:30','16:00'], stageLbl:'Set up + soundcheck (PA on)', co:null, show:['17:45','18:30'], len:'45 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft · 1x Key 8×8×1 ft',
+    lx:'Setlist and audio file requested from artist (17 Nov).',
+    vx:'Artist VJ, self contained. HDMI x1 at FOH.',
+    tm:{n:'Alex Chu (Manager)', e:'alexkmchu@hotmail.com', p:'+852 9839 9493'}, adv:'All confirmed'},
+  {id:'fz', day:'fri', n:2, name:'Fazerdaze', status:'New changes', ld:'fest',
+    crew:'10:30', wings:['10:45','12:00'], stage:['12:15','13:30'], stageLbl:'Set up + soundcheck (PA on), then back to wing', co:['18:30','19:15'], show:['19:15','20:00'], len:'45 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft · 1x Playback/Keys 8×4×1 ft',
+    lx:'LX notes file: "2 - Fazerdaze" (rider folder). No action required.',
+    vx:'Festival VJ + artist content (content file link).',
+    tm:{n:'Natha Raharja (TM)', e:'natharaharja@gmail.com', p:'+62 812 4686 3430'}, adv:'In progress (counter rider draft 1 Dec)',
+    flag:'Not in the Onsite schedule / 27 Nov PDF yet. Timings from the LineUp sheet.'},
+  {id:'st', day:'fri', n:1, name:'Sofi Tukker', status:'New changes', ld:'artist', ldName:'Jeff', ldMail:'jeffgprold@gmail.com',
+    crew:'08:30', crewNote:'Soundcheck call 08:30 · show call 19:00', wings:null, stage:['09:00','12:00'], stageLbl:'Set up + soundcheck (PA on), then back to wing', co:['20:00','21:00'], show:['21:00','22:15'], len:'75 min',
+    prog:[{sk:3*1440+1200, d:'Thu 3 Dec', t:'20:00 – 23:00', note:'TBC on the Onsite schedule'}],
+    floor:'Yes · extra LX / floor package paid by artist', risers:"DJ table 24'W × 4'D × 4'H with 2 sets of stairs",
+    lx:'Tech rider filled. Sudden rider update on 25 Nov, correct riser size sent 30 Nov.',
+    vx:'Artist VJ, self contained. Artist brings camera, 3x SDI from stage to FOH.',
+    tm:{n:'Jay Mighall (TM)', e:'jay.mighall@me.com', p:'+1 929 238 4386'}, adv:'Sent to artist (updated counter rider 1 Dec)',
+    flag:'Onsite schedule / 27 Nov PDF still shows Kim Gordon headlining 21:00 – 22:15 with the 09:00 soundcheck. LineUp sheet has Sofi Tukker in that slot.'},
+
+  // ---------- SATURDAY ----------
+  {id:'kl', day:'sat', n:6, name:'Kalai', status:'Confirmed', ld:'fest',
+    crew:'11:00', wings:['11:15','12:00'], stage:['12:15','13:30'], stageLbl:'Set up on stage + line check', co:null, show:['14:15','14:45'], len:'30 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft',
+    lx:'Setlist and audio file requested (17 Nov).',
+    vx:'Festival VJ + artist content: artist logo only.',
+    tm:{n:'Kelvin Fong (Manager)', e:'Kelvin.fong@mykan.com.hk', p:'+852 6407 4619'}, adv:'All confirmed'},
+  {id:'nn', day:'sat', n:5, name:'Nono x Summertime Sadness', status:'Confirmed', ld:'fest',
+    crew:'13:00', wings:['13:30','15:00'], stage:null, co:['14:45','15:30'], show:['15:30','16:30'], len:'60 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft',
+    lx:'Setlist and audio file requested (19 Nov).',
+    vx:'Artist VJ, self contained. Info to come from William (mchuny@gmail.com), in progress.',
+    tm:{n:'Liu Song Yu', e:'ysl5298@outlook.com', p:'+86 159 9950 5052'}, adv:'All confirmed'},
+  {id:'pm', day:'sat', n:4, name:'pami', status:'Confirmed', ld:'fest',
+    crew:'14:30', wings:['14:45','16:30'], stage:null, co:['16:30','17:15'], show:['17:15','18:00'], len:'45 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft',
+    lx:'Setlist and audio file requested (19 Nov).',
+    vx:'Artist VJ (Fachai Sangthong, also MON + backline tech). HDMI x1 at stage left.',
+    tm:{n:'Ernie (Manager)', e:'juiceyisyours@gmail.com', p:'+66 84 043 6467'}, adv:'All confirmed'},
+  {id:'sm', day:'sat', n:3, name:'Sleaford Mods', status:'Confirmed', ld:'artist', ldName:'William Tom Mackey', ldMail:'tmackey@redactedtpd.com',
+    crew:'16:00', wings:['16:15','18:00'], stage:null, co:['18:00','18:30'], show:['18:30','19:30'], len:'60 min',
+    prog:[{sk:5*1440+120, d:'Sat 5 Dec (Fri night)', t:'02:00 – 04:00', note:'After Cheer Chen check'}],
+    floor:'Yes · extra LX / floor package paid by artist. Built on the wing Fri 22:35', risers:"8x lighting package risers 4'×2' low",
+    lx:'Rider: Sleaford Mods 26_Europe_Festivals_V1R3.pdf. Patch sent / done.',
+    vx:'Festival VJ: block colours / coloured strobe effects at some moments, following the cue list.',
+    tm:{n:'Clyde Strain (TM)', e:'clydestrain@hotmail.com', p:'+44 7799 105039'}, adv:'All confirmed'},
+  {id:'hu', day:'sat', n:2, name:'Hush', status:'Confirmed', ld:'fest',
+    crew:'17:45', wings:['17:45','19:30'], stage:null, co:['19:30','20:15'], show:['20:15','21:00'], len:'45 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft · 1x Key 8×8×1 ft',
+    lx:'Use their VJ assets as a reference for the lighting design.',
+    vx:'Artist VJ (Moi Lee, moi9527@gmail.com). 43" screen on floor stand, HDMI to stage left prompter, shared with Cheer Chen.',
+    tm:{n:'Taiyo (Stage tech)', e:'lgangptw419@gmail.com', p:'+886 922 360 436'}, adv:'All confirmed'},
+  {id:'cc', day:'sat', n:1, name:'Cheer Chen', status:'Confirmed', ld:'artist', ldName:'孫建峰 (Sun Jianfeng)', ldMail:null,
+    crew:'08:30', crewNote:'Soundcheck call 08:30 · show call 19:00', wings:null, stage:['09:00','12:00'], stageLbl:'Set up + soundcheck (PA on), then back to wing', co:['21:00','21:45'], show:['21:45','22:35'], len:'50 min',
+    prog:[{sk:4*1440+1380, d:'Fri 4 Dec', t:'23:00 – 02:00', note:'LX + VX tech check. Stage must be clear'}],
+    floor:'No', risers:'1x Drum 8×8×1 ft · 1x Key 8×8×1 ft · 2x camera risers at FOH 4×8×3–4 ft · 1x Ego riser',
+    lx:'Patch sent / done. Translator on site.',
+    vx:'Artist VJ (楊秀敏), also programs Fri 23:00 – 02:00. Camera package: 2x studio cams on FOH, 1x FX3, control panel at FOH, operated by artist. 43" screen shared with Hush.',
+    tm:{n:'蟒蛇 (Stage Manager)', e:'onetalk.python@gmail.com', p:'+886 2 2755 0366'}, adv:'All confirmed'},
+
+  // ---------- SUNDAY ----------
+  {id:'cp', day:'sun', n:5, name:'COPAK', status:'Confirmed', ld:'fest',
+    crew:'11:30', wings:['12:15','13:00'], stage:['13:00','13:55'], stageLbl:'Set up on stage + line check', co:null, show:['14:00','14:45'], len:'45 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft',
+    lx:'LX notes TBC.',
+    vx:'Festival VJ + artist content.',
+    tm:{n:'Wing', e:'hkcopakofficial@gmail.com', p:'+852 9686 8346'}, adv:'All confirmed'},
+  {id:'da', day:'sun', n:4, name:'Daniela Andrade', status:'Confirmed', ld:'fest',
+    crew:'13:30', wings:['13:45','14:45'], stage:null, co:['14:45','15:30'], show:['15:30','16:15'], len:'45 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft · 1x Key 8×8×1 ft',
+    lx:'Setlist and audio file requested (19 Nov).',
+    vx:'Festival VJ + artist content, self contained. In progress.',
+    tm:{n:'Warren Katz (TM)', e:'warren@peopleschampmgt.com', p:'+1 347 241 9091'}, adv:'Sent to artist (counter rider v2, 30 Nov)'},
+  {id:'dj', day:'sun', n:3, name:'DOMi & JD Beck', status:'Confirmed', ld:'fest',
+    crew:'14:30', wings:['14:45','16:15'], stage:null, co:['16:15','17:00'], show:['17:00','18:00'], len:'60 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft · 1x Key 8×8×1 ft',
+    lx:'Lighting notes in their rider file. Check before the show.',
+    vx:'Festival VJ + artist content, self contained.',
+    tm:{n:'Jay Thaideca (TM)', e:'vrockjay@gmail.com', p:'+1 818 970 2149'}, adv:'All confirmed'},
+  {id:'dp', day:'sun', n:2, name:'Digable Planets', status:'Confirmed', ld:'fest',
+    crew:'16:00', wings:['16:15','18:00'], stage:null, co:['18:00','18:45'], show:['18:45','19:45'], len:'60 min',
+    floor:'No', risers:'1x Drum 8×8×1 ft · 2x Key 8×8×1 ft',
+    lx:'"Lighting Note.pdf" in the rider folder. Check before the show.',
+    vx:'Logo only.',
+    tm:{n:'Alejandro Iragorri (TM / FOH)', e:'alejandroiragorri@gmail.com', p:'+1 206 280 2374'}, adv:'All confirmed'},
+  {id:'jm', day:'sun', n:1, name:'The Jesus and Mary Chain', status:'Confirmed', ld:'artist', ldName:'Niall Hannell', ldMail:'niallhannell@aol.com',
+    crew:'08:30', crewNote:'Soundcheck call 08:30 · show call 18:00', wings:null, stage:['09:00','12:45'], stageLbl:'Set up + soundcheck (PA on), then back to wing', co:['19:45','20:45'], show:['20:45','21:45'], len:'60 min',
+    prog:[{sk:5*1440+1380, d:'Sat 5 Dec (night)', t:'23:00 – 02:00', note:'Onsite schedule only'},{sk:6*1440+540, d:'Sun 6 Dec', t:'09:00 – 13:00', note:'During their soundcheck'}],
+    floor:'Yes · extra LX / floor package paid by CF. Built on stage Sat 22:35', risers:'1x Drum 8×8×1 ft · 2x Gtr amp risers 8×4×1 ft',
+    lx:'"JAMC Lighting" rider. Patch sent / done.',
+    vx:'Artist VJ, run by their LD: HDMI x1 at the FOH lighting desk for artist MacBook (Resolume).',
+    tm:{n:'Simon Smith (TM)', e:'simonsmith17@gmail.com', p:'+44 7771 928 048'}, adv:'Sent to artist (counter rider being rechecked 30 Nov)',
+    flag:'Programming: LineUp sheet only lists Sun 09:00 – 13:00. Onsite schedule also has Sat night 23:00 – 02:00. Confirm which one they use.'},
+];
+
+const FLAGS = [
+  {day:'fri', x:'<b>Friday line up.</b> Onsite schedule and the 27 Nov PDF still have <b>Kim Gordon</b> headlining (soundcheck 09:00 – 12:00, show 21:00 – 22:15). The LineUp sheet has <b>Fazerdaze</b> 19:15 – 20:00 and <b>Sofi Tukker</b> 21:00 – 22:15, both marked "New changes". This site follows the LineUp sheet.'},
+  {day:'sun', x:'<b>JAMC programming.</b> LineUp sheet: Sun 6 Dec 09:00 – 13:00 only. Onsite schedule: also Sat night 23:00 – 02:00 after the floor package build. Both shown here.'},
+  {day:'thu', x:'<b>Sofi Tukker programming</b> Thu 20:00 – 23:00 is still marked TBC on the Onsite schedule.'},
+  {day:'sun', x:'<b>LX Day Shift 5</b> start: 07:30 on the live Onsite schedule, 11:00 on the 27 Nov PDF.'},
+];
+
+/* ============================== HELPERS ============================== */
+const $ = s => document.querySelector(s);
+const toMin = (hhmm, overnight) => { const [h,m] = hhmm.split(':').map(Number); let v = h*60+m; if (overnight && h < 6) v += 1440; return v; };
+const rng = (a,b) => b ? `${a} – ${b}` : a;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dayById = id => DAYS.find(d => d.id === id);
+const bandById = id => BANDS.find(b => b.id === id);
+const isMine = b => b.ld === 'fest';
+
+let state = { tab: null, mine: false, lxOnly: false };
+try { state.mine = localStorage.getItem('orbit_mine') === '1'; state.lxOnly = localStorage.getItem('orbit_lxonly') === '1'; } catch(e){}
+
+function hkNow(){
+  const p = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Hong_Kong',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value;
+  return { date:`${g('year')}-${g('month')}-${g('day')}`, min: Number(g('hour'))*60 + Number(g('minute')), hm:`${g('hour')}:${g('minute')}` };
+}
+/* Absolute minutes since 2026-12-01 00:00 HK, for a day + hh:mm (overnight-aware) */
+function absMin(dayId, hhmm){
+  const d = dayById(dayId); const base = (Number(d.date.slice(8,10)) - 1) * 1440;
+  return base + toMin(hhmm, true);
+}
+function nowAbs(){
+  const n = hkNow(); if (!n.date.startsWith('2026-12')) return null;
+  return (Number(n.date.slice(8,10)) - 1) * 1440 + n.min;
+}
+
+/* ============================== TIMELINE ============================== */
+function bandEvents(b){
+  const ev = [], mine = isMine(b), tag = mine ? '<span class="pill p-you">You</span>' : '<span class="pill p-artist">Artist LD</span>';
+  ev.push({s:b.crew, k:'crew', x:`${b.name}: crew call${b.crewNote ? ' (soundcheck)' : ''}`, band:b.id});
+  if (b.wings) ev.push({s:b.wings[0], e:b.wings[1], k:'gen', x:`${b.name}: set up in wings`, band:b.id});
+  if (b.stage) ev.push({s:b.stage[0], e:b.stage[1], k:'check', x:`${b.name}: ${b.stageLbl}`, band:b.id});
+  if (b.crewNote){ const sc = b.crewNote.match(/show call (\d{1,2}:\d{2})/); if (sc) ev.push({s:sc[1].padStart(5,'0'), k:'crew', x:`${b.name}: show crew call`, band:b.id}); }
+  if (b.co) ev.push({s:b.co[0], e:b.co[1], k:'check', x:`${b.name}: changeover + line check`, band:b.id});
+  ev.push({s:b.show[0], e:b.show[1], k:'show', x:`${tag}${b.name} · SHOW (${b.len})`, plain:`${b.name} · SHOW (${b.len})${mine ? ' · YOU' : ''}`, band:b.id, raw:true});
+  return ev;
+}
+
+function renderTimeline(dayId){
+  let evs = (EVENTS[dayId] || []).map(e => ({...e}));
+  BANDS.filter(b => b.day === dayId).forEach(b => evs = evs.concat(bandEvents(b)));
+  const isShow = ['fri','sat','sun'].includes(dayId);
+  evs.forEach(e => { e._s = toMin(e.s.padStart(5,'0'), isShow) + (e.nx ? 1440 : 0); });
+  evs.sort((a,b) => a._s - b._s || order(a.k) - order(b.k));
+  const na = nowAbs();
+  return evs.map(e => {
+    const b = e.band ? bandById(e.band) : null;
+    const isArtistBand = b && !isMine(b) && e.k !== 'prog' && e.k !== 'lx';
+    let hide = false;
+    if (state.lxOnly && ['gen','crew','vx','check'].includes(e.k)) hide = true;
+    if (state.mine && isArtistBand) hide = true;
+    let cls = `ev k-${e.k}` + (isArtistBand ? ' artistband' : '') + (hide ? ' hidden' : '');
+    if (na !== null){
+      const s = absMin(dayId, e.s.padStart(5,'0')) + (e.nx ? 1440 : 0); let en = e.e ? absMin(dayId, e.e.padStart(5,'0')) : s + 1;
+      if (e.e && en <= s) en += 1440;
+      if (na >= s && na < en) cls += ' now'; else if (na >= en) cls += ' past';
+    }
+    const overnight = e._s >= 1440 ? '<small>after midnight</small>' : (e.e && toMin(e.e,false) < toMin(e.s,false) ? '<small>(next day)</small>' : '');
+    const label = e.raw ? e.x : esc(e.x);
+    const pre = e.k === 'prog' ? '<span class="pill p-prog">Programming</span>' : (e.k === 'you' ? '<span class="pill p-you">You</span>' : '');
+    return `<div class="${cls}" ${b ? `data-band="${b.id}"` : ''}>
+      <div class="tm t">${e.s}${e.e ? `<small>to ${e.e}</small>` : ''}${overnight}</div>
+      <div class="tx">${pre}${label}${e.w ? `<div class="who">${esc(e.w)}</div>` : ''}</div>
+    </div>`;
+  }).join('');
+}
+function order(k){ return ({mile:0, you:1, lx:2, prog:3, show:4, check:5, vx:6, crew:7, gen:8})[k] ?? 9; }
+
+/* ============================== BAND CARD ============================== */
+function bandCard(b){
+  const mine = isMine(b);
+  const badges = [
+    mine ? '<span class="pill p-you">You run it</span>' : '<span class="pill p-artist">Artist LD</span>',
+    b.prog ? '<span class="pill p-prog">Programming</span>' : '',
+    /^Yes/.test(b.floor) ? '<span class="pill p-floor">Floor package</span>' : '',
+    b.status === 'New changes' ? '<span class="pill p-new">New changes</span>' : '',
+  ].join('');
+  const ld = mine
+    ? `<div class="ldbox you">Festival LD: you light this show<small>No artist LD · no programming slot</small></div>`
+    : `<div class="ldbox artist"><b>Artist LD:</b> ${esc(b.ldName)}${b.ldMail ? ` · <a href="mailto:${b.ldMail}">${b.ldMail}</a>` : ''}</div>`;
+  const prog = b.prog ? `<div class="row prog"><div class="k">Program</div><div class="v">${b.prog.map(p => `<b class="t">${p.d} · ${p.t}</b>${p.note ? ` <span style="color:var(--muted)">(${esc(p.note)})</span>` : ''}`).join('<br>')}</div></div>` : '';
+  return `<article class="band ${mine ? 'mine' : ''}" id="band-${b.id}">
+    <div class="top">
+      <div class="slot t"><div class="st">${b.show[0]}</div><div class="en">to ${b.show[1]}</div><div class="ln">${b.len}</div></div>
+      <div><h3>${esc(b.name)}</h3><div class="badges">${badges}</div></div>
+    </div>
+    <div class="run t">
+      <div><span class="k">Crew call</span><span class="v">${b.crew}</span></div>
+      <div><span class="k">Wings</span><span class="v">${b.wings ? rng(...b.wings) : '–'}</span></div>
+      <div><span class="k">${b.stage ? 'On stage' : 'Line check'}</span><span class="v">${b.stage ? rng(...b.stage) : (b.co ? rng(...b.co) : '–')}</span></div>
+      <div><span class="k">Changeover</span><span class="v">${b.co ? rng(...b.co) : 'First on'}</span></div>
+    </div>
+    <div class="body">
+      ${ld}
+      ${prog}
+      ${b.crewNote ? `<div class="row"><div class="k">Calls</div><div class="v t">${esc(b.crewNote)}${b.stage ? ` · ${esc(b.stageLbl)} ${rng(...b.stage)}` : ''}</div></div>` : ''}
+      <div class="row lx"><div class="k">Floor / LX</div><div class="v">${esc(b.floor)}</div></div>
+      <div class="row lx"><div class="k">LX notes</div><div class="v">${esc(b.lx)}</div></div>
+      <div class="row"><div class="k">Risers</div><div class="v">${esc(b.risers)}</div></div>
+      <div class="row vx"><div class="k">Video</div><div class="v">${esc(b.vx)}</div></div>
+      ${b.flag ? `<div class="flag">⚠ ${esc(b.flag)}</div>` : ''}
+      <div class="foot">${esc(b.tm.n)} · <a href="tel:${b.tm.p.replace(/[^+\d]/g,'')}">${esc(b.tm.p)}</a> · <a href="mailto:${b.tm.e}">${esc(b.tm.e)}</a><br>Advancing: ${esc(b.adv)} · Timings: ${esc(b.status)}</div>
+    </div>
+  </article>`;
+}
+
+/* ============================== VIEWS ============================== */
+function renderDay(d){
+  const bands = BANDS.filter(b => b.day === d.id).sort((a,b) => toMin(a.show[0]) - toMin(b.show[0]));
+  const shown = state.mine ? bands.filter(isMine) : bands;
+  const mineCount = bands.filter(isMine).length;
+  const flags = FLAGS.filter(f => f.day === d.id);
+  return `
+    <section class="hero">
+      <h1>${d.title}</h1>
+      <div class="sub">${d.sub}</div>
+      <div class="facts">
+        <div class="fact you lx"><div class="k">You (Festival LD)</div><div class="v t">${d.you}</div><div class="s">${bands.length ? `${mineCount} of ${bands.length} shows are yours` : 'Build day'}</div></div>
+        <div class="fact lx"><div class="k">LX crew shift</div><div class="v t">${d.lxShift.t}</div><div class="s">${esc(d.lxShift.s)}</div></div>
+        ${d.doors ? `<div class="fact doors"><div class="k">Doors</div><div class="v t">${d.doors}</div><div class="s">PA closed at doors</div></div>` : ''}
+      </div>
+    </section>
+    ${flags.length ? `<h2 class="sec">To confirm</h2><div class="flags">${flags.map(f => `<div class="flag">${f.x}</div>`).join('')}</div>` : ''}
+    <h2 class="sec">Timeline</h2>
+    <div class="chips">
+      <button class="chip ${state.lxOnly ? '' : 'on'}" data-lx="0">Everything</button>
+      <button class="chip ${state.lxOnly ? 'on' : ''}" data-lx="1">LX focus</button>
+    </div>
+    <div class="tl">${renderTimeline(d.id)}</div>
+    <div class="legend"><span><i style="background:var(--lx)"></i>LX / you</span><span><i style="background:var(--prog)"></i>Programming</span><span><i style="background:var(--show)"></i>Show</span><span><i style="background:#5d6b8a"></i>Soundcheck / line check</span><span><i style="background:var(--vx)"></i>Video</span></div>
+    ${bands.length ? `<h2 class="sec">Bands · ${state.mine ? 'your shows' : 'running order'}</h2><div class="bands">${shown.map(bandCard).join('')}</div>` : ''}
+  `;
+}
+
+function renderOverview(){
+  const progs = [];
+  BANDS.forEach(b => (b.prog || []).forEach(p => progs.push({b, p})));
+  progs.sort((a,b) => a.p.sk - b.p.sk);
+  const floors = [
+    {d:'Fri 4 Dec · 22:35', n:'Sleaford Mods', x:"Build on the wing. 8x lighting package risers 4'×2' low. HOD Sze F + 4 crew. Programming Sat 02:00 – 04:00.", band:'sm'},
+    {d:'Sat 5 Dec · 22:35', n:'The Jesus and Mary Chain', x:'Build on stage after Cheer Chen. HOD Sze F + 4 crew. Paid by CF.', band:'jm'},
+    {d:'Sofi Tukker', n:'Extra LX / floor package', x:"Paid by artist. DJ table 24'W × 4'D × 4'H with 2 stairs. Build time not on the schedule yet.", band:'st'},
+  ];
+  const days = ['fri','sat','sun'];
+  return `
+    <section class="hero">
+      <h1>ORBIT Stage · LX overview</h1>
+      <div class="sub">Clockenflap 2026 · 2nd stage · Wed 2 – Sun 6 Dec</div>
+      <div class="facts">
+        <div class="fact you lx"><div class="k">Your shows</div><div class="v t">${BANDS.filter(isMine).length} of ${BANDS.length}</div><div class="s">Festival LD, no artist LD</div></div>
+        <div class="fact"><div class="k" style="color:var(--artist)">Artist LDs</div><div class="v">${BANDS.filter(b=>!isMine(b)).length}</div><div class="s">${BANDS.filter(b=>!isMine(b)).map(b=>b.name).join(' · ')}</div></div>
+        <div class="fact"><div class="k" style="color:var(--prog)">Programming slots</div><div class="v">${progs.length}</div><div class="s">All on the 2nd stage, stage must be clear</div></div>
+      </div>
+    </section>
+
+    <h2 class="sec">Programming &amp; tech checks</h2>
+    <div class="grid2">${progs.map(({b,p}) => `
+      <div class="pcard" data-goto="${b.day}" data-band="${b.id}">
+        <div class="when">${esc(p.d)}</div>
+        <div class="big t">${p.t}</div>
+        <div class="nm">${esc(b.name)}</div>
+        <div class="d">Artist LD: ${esc(b.ldName)}${p.note ? ` · ${esc(p.note)}` : ''}</div>
+      </div>`).join('')}
+    </div>
+
+    <h2 class="sec">Your shows (Festival LD)</h2>
+    <div class="mylist">${days.map(id => {
+      const d = dayById(id);
+      const list = BANDS.filter(b => b.day === id && isMine(b)).sort((a,b) => toMin(a.show[0]) - toMin(b.show[0]));
+      return `<div class="myday"><div class="dh">${d.tab} · doors ${d.doors}</div>${list.map(b => `
+        <div class="myrow" data-goto="${id}" data-band="${b.id}"><span class="t">${rng(...b.show)}</span><span class="n">${esc(b.name)}</span><span class="m">${b.co ? 'Line check ' + b.co[0] : 'On stage ' + b.stage[0]}</span></div>`).join('')}</div>`;
+    }).join('')}</div>
+
+    <h2 class="sec">Floor packages</h2>
+    <div class="grid2">${floors.map(f => `
+      <div class="pcard flr" data-goto="${bandById(f.band).day}" data-band="${f.band}">
+        <div class="when">${esc(f.d)}</div>
+        <div class="nm">${esc(f.n)}</div>
+        <div class="d">${esc(f.x)}</div>
+      </div>`).join('')}
+    </div>
+
+    <h2 class="sec">To confirm</h2>
+    <div class="flags">${FLAGS.map(f => `<div class="flag">${f.x}</div>`).join('')}</div>
+  `;
+}
+
+/* ============================== NOW BAR ============================== */
+function renderNow(){
+  const bar = $('#nowbar'); const na = nowAbs(); const n = hkNow();
+  const d = DAYS.find(x => x.date === n.date);
+  if (na === null || !d){ bar.classList.remove('show'); return; }
+  let evs = (EVENTS[d.id] || []).slice();
+  BANDS.filter(b => b.day === d.id).forEach(b => evs = evs.concat(bandEvents(b)));
+  evs = evs.filter(e => ['you','lx','prog','show','mile','check'].includes(e.k));
+  const withT = evs.map(e => { const s = absMin(d.id, e.s.padStart(5,'0')) + (e.nx ? 1440 : 0); let en = e.e ? absMin(d.id, e.e.padStart(5,'0')) : s + 1; if (e.e && en <= s) en += 1440; return {...e, as:s, ae:en}; });
+  const cur = withT.filter(e => na >= e.as && na < e.ae && e.k !== 'you').sort((a,b)=>a.as-b.as);
+  const nxt = withT.filter(e => e.as > na).sort((a,b)=>a.as-b.as)[0];
+  const strip = e => e.plain || e.x;
+  bar.innerHTML = `
+    <div><div class="lbl">HK time</div><div class="clock t">${n.hm}</div></div>
+    <div class="item"><div class="lbl">Now</div><div>${cur.length ? cur.slice(-2).map(e => esc(strip(e))).join('<br>') : '–'}</div></div>
+    <div class="item"><div class="lbl">Next</div><div>${nxt ? `<b class="t">${nxt.s}</b> ${esc(strip(nxt))}` : '–'}</div></div>`;
+  bar.classList.add('show');
+}
+
+/* ============================== WIRING ============================== */
+function renderTabs(){
+  const n = hkNow();
+  $('#tabs').innerHTML = DAYS.map(d => `<button class="tab ${state.tab === d.id ? 'active' : ''}" data-tab="${d.id}">
+    <span class="tag">${d.tag}</span><b>${d.tab}${d.date === n.date ? '<span class="today"></span>' : ''}</b></button>`).join('');
+}
+function render(){
+  renderTabs();
+  const d = dayById(state.tab);
+  $('#view').innerHTML = d.id === 'ovw' ? renderOverview() : renderDay(d);
+  $('#mineToggle').classList.toggle('on', state.mine);
+  $('#mineToggle').setAttribute('aria-checked', state.mine);
+  renderNow();
+}
+function go(tab, bandId){
+  state.tab = tab; try { history.replaceState(null,'','#'+tab); } catch(e){}
+  render(); window.scrollTo({top:0});
+  if (bandId){ const el = document.getElementById('band-'+bandId); if (el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.animate([{boxShadow:'0 0 0 3px #ffb020'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600}); } }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t){ go(t.dataset.tab); return; }
+  const g = e.target.closest('[data-goto]'); if (g){ go(g.dataset.goto, g.dataset.band); return; }
+  const c = e.target.closest('[data-lx]'); if (c){ state.lxOnly = c.dataset.lx === '1'; try{localStorage.setItem('orbit_lxonly', state.lxOnly?'1':'0')}catch(_){} render(); return; }
+  const ev = e.target.closest('.ev[data-band]'); if (ev){ const el = document.getElementById('band-'+ev.dataset.band); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+});
+$('#mineToggle').addEventListener('click', () => { state.mine = !state.mine; try{localStorage.setItem('orbit_mine', state.mine?'1':'0')}catch(_){} render(); });
+
+(function init(){
+  const hash = location.hash.replace('#','');
+  const today = DAYS.find(d => d.date === hkNow().date);
+  state.tab = dayById(hash) ? hash : (today ? today.id : 'ovw');
+  render();
+  setInterval(() => { if (state.tab !== 'ovw') { const y = window.scrollY; render(); window.scrollTo(0,y); } else renderNow(); }, 60000);
+})();
+</script>
+</body>
+</html>

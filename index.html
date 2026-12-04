@@ -194,7 +194,7 @@
   <div class="nowbar" id="nowbar"></div>
   <div id="view"></div>
   <div class="src">
-    Sources: CF26 LineUp BandInfo (LineUp_Contact_Info + 2ND STAGE TIMINGS) and CF26 Onsite Schedule (ALL_SITE), read 1 Dec 2026. 2nd Stage Onsite Schedule PDF (27 Nov) used as backup. Band timings follow the LineUp sheet. Always check the live sheets for last-minute changes.
+    Sources: CF26 LineUp BandInfo (LineUp_Contact_Info + 2ND STAGE TIMINGS) and CF26 Onsite Schedule (ALL_SITE), last updated Fri 4 Dec 2026, 15:40 HK. Band timings follow the LineUp sheet. Always check the live sheets for last-minute changes.
   </div>
 </main>
 
@@ -207,11 +207,11 @@ const DAYS = [
   {id:'thu', date:'2026-12-03', tab:'Thu 3', tag:'Build', title:'Thursday 3 December', sub:'Build day 2 · FOH + backstage · tech ready 19:00',
     you:'14:00 – 23:00', lxShift:{t:'14:00 – 23:00', s:'Day Shift 2 · FOH + backstage · 10 crew · 1x boom lift, 1x forklift'}},
   {id:'fri', date:'2026-12-04', tab:'Fri 4', tag:'Show 1', title:'Friday 4 December', sub:'Show day 1 · 3 bands', doors:'17:00',
-    you:'09:00', lxShift:{t:'09:00', s:'Day Shift 3 · Show day 1 · 6 crew. Overnight programming 23:00 – 04:00'}},
+    you:'TBC', lxShift:{t:'08:00', s:'Day Shift 3 · Show day 1 · 6 crew. Overnight programming 23:00 – 04:00'}},
   {id:'sat', date:'2026-12-05', tab:'Sat 5', tag:'Show 2', title:'Saturday 5 December', sub:'Show day 2 · 6 bands', doors:'13:00',
     you:'11:00 – 23:00', lxShift:{t:'11:00 – 23:00', s:'Day Shift 4 · Show day 2 · 6 crew. Overnight programming 23:00 – 02:00'}},
   {id:'sun', date:'2026-12-06', tab:'Sun 6', tag:'Show 3', title:'Sunday 6 December', sub:'Show day 3 · 5 bands · load out overnight', doors:'13:00',
-    you:'11:00 – 23:00', lxShift:{t:'07:30 – 23:00', s:'Day Shift 5 · Show day 3 · 6 crew. Night Shift 2 load out 23:00 – 08:00'}},
+    you:'11:00 – 23:00', lxShift:{t:'08:00 – 23:00', s:'Day Shift 5 · Show day 3 · 6 crew. Night Shift 2 load out 23:00 – 08:00'}},
 ];
 
 /* Non-band events. k: you | lx | prog | vx | show | check | mile | crew | gen */
@@ -253,24 +253,30 @@ const EVENTS = {
     {s:'23:00', k:'mile', x:'All finished, everyone leaves site'},
   ],
   fri:[
-    {s:'07:30', k:'crew', x:'PM, SM team, audio, backline (4), risers crews on site', w:'Song · Rene · Patrick F. · Lik C · Steve C'},
-    {s:'09:00', k:'you', x:'You on site (Festival LD)'},
-    {s:'09:00', k:'lx', x:'LX Day Shift 3: show day 1', w:'Show B. · HOD Sze F · 6 crew'},
-    {s:'09:00', k:'vx', x:'Video crew arrive', w:'CT · HOD Hin · 8'},
+    {s:'07:30', k:'crew', x:'PM 2nd stage on site', w:'Song'},
+    {s:'07:30', e:'08:30', k:'lx', x:'Sofi Tukker: fog jet load in and set up', w:'Prop / SFX', band:'st'},
+    {s:'08:00', k:'crew', x:'SM team, audio, backline (4), risers crews on site', w:'Rene · Patrick F. · Eugenie T. · Steve C'},
+    {s:'08:00', k:'you', x:'You on site (Festival LD): call time TBC on the Onsite schedule'},
+    {s:'08:00', k:'lx', x:'LX Day Shift 3: show day 1', w:'Show B. · HOD Sze F · 6 crew'},
+    {s:'08:00', k:'vx', x:'Video crew arrive', w:'CT · HOD Hin · 8'},
     {s:'10:00', k:'crew', x:'2x runners call', w:'Po M.'},
     {s:'17:00', k:'mile', x:'DOORS OPEN (PA closed)'},
+    {s:'20:00', k:'crew', x:'Sofi Tukker DJ gear delivery', w:'Ming · Eugenie T. · 3'},
     {s:'22:15', k:'mile', x:'SHOW FINISH'},
     {s:'22:30', e:'00:30', k:'gen', x:'Risers reset', w:'A-Team'},
     {s:'22:30', k:'gen', x:'Event capture: 2x cams at FOH set up (Cheer Chen)', w:'Polygon · 2'},
     {s:'22:35', k:'lx', x:'Build Sleaford Mods floor package on the wing', w:'HOD Sze F · 4 crew', band:'sm'},
     {s:'23:00', e:'04:00', k:'lx', x:'Overnight programming window: Cheer Chen, then Sleaford Mods', w:'Show B. · HOD Sze F · 4 crew'},
-    {s:'23:00', e:'02:00', k:'prog', x:'Cheer Chen: LX + VX tech check and programming (3h). Stage MUST be cleared', w:'Artist LD 孫建峰 (Sun Jianfeng) · VJ 楊秀敏', band:'cc'},
+    {s:'23:00', e:'02:00', k:'prog', x:'Cheer Chen: LD programming + LX / VX tech check (3h). Stage MUST be cleared', w:'Artist LD 孫建峰 (Sun Jianfeng) · VJ 楊秀敏 · HOD Sze F', band:'cc'},
     {s:'23:00', e:'01:00', k:'gen', x:'Cheer Chen audio tech check, console setting (no PA)', w:'SM Rene'},
-    {s:'23:15', k:'gen', x:'FOH DiGiCo Quantum5 set up (Cheer Chen)', w:'Show B. · 1x forklift'},
+    {s:'23:00', e:'00:00', k:'gen', x:'Main stage FOH DiGiCo Q5 + GTR wireless rack dismantle, transit to 2nd stage FOH (Cheer Chen)', w:'Show B. · AuHOD Vincent P'},
+    {s:'23:00', e:'00:00', k:'gen', x:'Riser changeover for Cheer Chen', w:'A-Team · SM Rene'},
+    {s:'23:15', k:'gen', x:'FOH DiGiCo Quantum5 set up (Cheer Chen)', w:'Show B.'},
+    {s:'23:30', k:'gen', x:'Backline crew finish and go', w:'BLS'},
     {s:'02:00', e:'04:00', k:'prog', x:'Sleaford Mods: LD programming (2h)', w:'Artist LD William Tom Mackey', band:'sm'},
   ],
   sat:[
-    {s:'07:30', k:'crew', x:'PM, SM team, audio, backline (4), risers crews on site', w:'Song · Rene · Patrick F. · Lik C · Steve C'},
+    {s:'08:00', k:'crew', x:'PM, SM team, audio, backline (4), risers, event capture crews on site', w:'Song · Rene · Patrick F. · Eugenie T. · Steve C · Polygon'},
     {s:'08:30', k:'crew', x:'Cheer Chen translator on site', w:'PM Song'},
     {s:'09:00', k:'vx', x:'Video crew arrive', w:'CT · HOD Hin · 8'},
     {s:'10:00', k:'crew', x:'2x runners call', w:'Po M.'},
@@ -281,18 +287,22 @@ const EVENTS = {
     {s:'22:35', k:'lx', x:'Build JAMC LX floor package on stage', w:'HOD Sze F · 4 crew', band:'jm'},
     {s:'22:35', k:'gen', x:'Risers changeover / reset · FOH Q5 dismantle · event capture cameras dismantle', w:'A-Team · Show B. · Polygon'},
     {s:'23:00', e:'02:00', k:'prog', x:'JAMC: overnight LD programming (3h)', w:'Artist LD Niall Hannell · only on the Onsite schedule, see flags', band:'jm'},
+    {s:'23:00', e:'00:00', k:'gen', x:'2nd stage FOH DiGiCo Q5 + GTR wireless rack dismantle, transit to Main stage MON', w:'Show B. · AuHOD Vincent P'},
     {s:'23:30', k:'gen', x:'Audio, backline, risers, video, event capture finish and go'},
+    {s:'23:30', k:'lx', x:'Lighting crew finish and go (Onsite schedule). Conflicts with JAMC programming until 02:00, see flags'},
+    {s:'00:00', k:'mile', x:'All finished, everyone leaves site'},
   ],
   sun:[
-    {s:'07:00', k:'crew', x:'Backline crew on site', w:'BLS · Lik C · 4'},
-    {s:'07:30', k:'crew', x:'PM, SM team, audio, risers crews on site', w:'Song · Rene · Patrick F. · Steve C'},
-    {s:'07:30', e:'23:00', k:'lx', x:'LX Day Shift 5: show day 3', w:'Show B. · HOD Sze F · 6 crew'},
+    {s:'08:00', k:'crew', x:'PM, SM team, audio, backline (4), risers crews on site', w:'Song · Rene · Patrick F. · Eugenie T. · Steve C'},
+    {s:'08:00', k:'vx', x:'Video crew arrive', w:'CT · HOD Hin'},
+    {s:'08:00', e:'23:00', k:'lx', x:'LX Day Shift 5: show day 3', w:'Show B. · HOD Sze F · 6 crew'},
     {s:'09:00', e:'13:00', k:'prog', x:'JAMC: light programming (4h), during their set up / soundcheck', w:'Artist LD Niall Hannell', band:'jm'},
     {s:'10:00', k:'crew', x:'2x runners call', w:'Po M.'},
     {s:'11:00', e:'23:00', k:'you', x:'You on site (Festival LD)'},
-    {s:'11:00', k:'vx', x:'Video crew arrive', w:'CT · HOD Hin'},
     {s:'13:00', k:'mile', x:'DOORS OPEN (PA closed)'},
     {s:'21:45', k:'mile', x:'2nd STAGE SHOW FINISH'},
+    {s:'22:00', e:'02:00', k:'gen', x:'Backline dismantle, finish and go', w:'BLS'},
+    {s:'22:45', k:'mile', x:'ALL STAGES SHOW FINISH'},
     {s:'23:00', e:'08:00', k:'lx', x:'LX Night Shift 2: load out', w:'Show B. · HOD Sze F · 10 crew · 1x boom lift, 1x forklift'},
     {s:'23:00', e:'05:00', k:'vx', x:'Video wall dismantle', w:'CT · HOD Hin'},
     {s:'06:30', nx:true, k:'mile', x:'Mon 7 Dec: ALL OUT · roof / stage ready for dismantle'},
@@ -313,16 +323,14 @@ const BANDS = [
     floor:'No', risers:'1x Drum 8×8×1 ft · 1x Playback/Keys 8×4×1 ft',
     lx:'LX notes file: "2 - Fazerdaze" (rider folder). No action required.',
     vx:'Festival VJ + artist content (content file link).',
-    tm:{n:'Natha Raharja (TM)', e:'natharaharja@gmail.com', p:'+62 812 4686 3430'}, adv:'In progress (counter rider draft 1 Dec)',
-    flag:'Not in the Onsite schedule / 27 Nov PDF yet. Timings from the LineUp sheet.'},
+    tm:{n:'Natha Raharja (TM)', e:'natharaharja@gmail.com', p:'+62 812 4686 3430'}, adv:'In progress (counter rider draft 1 Dec)'},
   {id:'st', day:'fri', n:1, name:'Sofi Tukker', status:'New changes', ld:'artist', ldName:'Jeff', ldMail:'jeffgprold@gmail.com',
     crew:'08:30', crewNote:'Soundcheck call 08:30 · show call 19:00', wings:null, stage:['09:00','12:00'], stageLbl:'Set up + soundcheck (PA on), then back to wing', co:['20:00','21:00'], show:['21:00','22:15'], len:'75 min',
-    prog:[{sk:3*1440+1200, d:'Thu 3 Dec', t:'20:00 – 23:00', note:'TBC on the Onsite schedule'}],
-    floor:'Yes · extra LX / floor package paid by artist', risers:"DJ table 24'W × 4'D × 4'H with 2 sets of stairs",
-    lx:'Tech rider filled. Sudden rider update on 25 Nov, correct riser size sent 30 Nov.',
-    vx:'Artist VJ, self contained. Artist brings camera, 3x SDI from stage to FOH.',
-    tm:{n:'Jay Mighall (TM)', e:'jay.mighall@me.com', p:'+1 929 238 4386'}, adv:'Sent to artist (updated counter rider 1 Dec)',
-    flag:'Onsite schedule / 27 Nov PDF still shows Kim Gordon headlining 21:00 – 22:15 with the 09:00 soundcheck. LineUp sheet has Sofi Tukker in that slot.'},
+    prog:[{sk:3*1440+1200, d:'Thu 3 Dec', t:'20:00 – 23:00', note:'Confirmed, done'}],
+    floor:'No (changed from Yes on the LineUp sheet)', risers:"DJ table 24'W × 4'D × 4'H with 2 sets of stairs",
+    lx:'Tech rider filled. SFX: fog jet load in and set up Fri 07:30 – 08:30.',
+    vx:'Artist VJ, self contained, programming Thu 20:00 – 23:00. Artist brings camera, 3x SDI from stage to FOH.',
+    tm:{n:'Jay Mighall (TM)', e:'jay.mighall@me.com', p:'+1 929 238 4386'}, adv:'Sent to artist (updated counter rider 1 Dec)'},
 
   // ---------- SATURDAY ----------
   {id:'kl', day:'sat', n:6, name:'Kalai', status:'Confirmed', ld:'fest',
@@ -335,7 +343,7 @@ const BANDS = [
     crew:'13:00', wings:['13:30','15:00'], stage:null, co:['14:45','15:30'], show:['15:30','16:30'], len:'60 min',
     floor:'No', risers:'1x Drum 8×8×1 ft',
     lx:'Setlist and audio file requested (19 Nov).',
-    vx:'Artist VJ, self contained. Info to come from William (mchuny@gmail.com), in progress.',
+    vx:'Artist VJ, self contained.',
     tm:{n:'Liu Song Yu', e:'ysl5298@outlook.com', p:'+86 159 9950 5052'}, adv:'All confirmed'},
   {id:'pm', day:'sat', n:4, name:'pami', status:'Confirmed', ld:'fest',
     crew:'14:30', wings:['14:45','16:30'], stage:null, co:['16:30','17:15'], show:['17:15','18:00'], len:'45 min',
@@ -375,13 +383,13 @@ const BANDS = [
     crew:'13:30', wings:['13:45','14:45'], stage:null, co:['14:45','15:30'], show:['15:30','16:15'], len:'45 min',
     floor:'No', risers:'1x Drum 8×8×1 ft · 1x Key 8×8×1 ft',
     lx:'Setlist and audio file requested (19 Nov).',
-    vx:'Festival VJ + artist content, self contained. In progress.',
+    vx:'Festival VJ + artist content: logo only.',
     tm:{n:'Warren Katz (TM)', e:'warren@peopleschampmgt.com', p:'+1 347 241 9091'}, adv:'Sent to artist (counter rider v2, 30 Nov)'},
   {id:'dj', day:'sun', n:3, name:'DOMi & JD Beck', status:'Confirmed', ld:'fest',
     crew:'14:30', wings:['14:45','16:15'], stage:null, co:['16:15','17:00'], show:['17:00','18:00'], len:'60 min',
     floor:'No', risers:'1x Drum 8×8×1 ft · 1x Key 8×8×1 ft',
     lx:'Lighting notes in their rider file. Check before the show.',
-    vx:'Festival VJ + artist content, self contained.',
+    vx:'Artist VJ, self contained.',
     tm:{n:'Jay Thaideca (TM)', e:'vrockjay@gmail.com', p:'+1 818 970 2149'}, adv:'All confirmed'},
   {id:'dp', day:'sun', n:2, name:'Digable Planets', status:'Confirmed', ld:'fest',
     crew:'16:00', wings:['16:15','18:00'], stage:null, co:['18:00','18:45'], show:['18:45','19:45'], len:'60 min',
@@ -396,14 +404,14 @@ const BANDS = [
     lx:'"JAMC Lighting" rider. Patch sent / done.',
     vx:'Artist VJ, run by their LD: HDMI x1 at the FOH lighting desk for artist MacBook (Resolume).',
     tm:{n:'Simon Smith (TM)', e:'simonsmith17@gmail.com', p:'+44 7771 928 048'}, adv:'Sent to artist (counter rider being rechecked 30 Nov)',
-    flag:'Programming: LineUp sheet only lists Sun 09:00 – 13:00. Onsite schedule also has Sat night 23:00 – 02:00. Confirm which one they use.'},
+    flag:'Programming: LineUp sheet only lists Sun 09:00 – 13:00. Onsite schedule also has Sat night 23:00 – 02:00. Show call: 18:00 on the Onsite schedule, 19:00 on the LineUp sheet.'},
 ];
 
 const FLAGS = [
-  {day:'fri', x:'<b>Friday line up.</b> Onsite schedule and the 27 Nov PDF still have <b>Kim Gordon</b> headlining (soundcheck 09:00 – 12:00, show 21:00 – 22:15). The LineUp sheet has <b>Fazerdaze</b> 19:15 – 20:00 and <b>Sofi Tukker</b> 21:00 – 22:15, both marked "New changes". This site follows the LineUp sheet.'},
+  {day:'fri', x:'<b>Your call time</b> is TBC on the Onsite schedule today (was 09:00). LX Day Shift 3 moved to 08:00.'},
+  {day:'sat', x:'<b>Sat night LX crew.</b> Onsite schedule has "Lighting crew finish and go" at 23:30, but JAMC overnight programming and the floor package build run 22:35 – 02:00. Confirm who stays.'},
   {day:'sun', x:'<b>JAMC programming.</b> LineUp sheet: Sun 6 Dec 09:00 – 13:00 only. Onsite schedule: also Sat night 23:00 – 02:00 after the floor package build. Both shown here.'},
-  {day:'thu', x:'<b>Sofi Tukker programming</b> Thu 20:00 – 23:00 is still marked TBC on the Onsite schedule.'},
-  {day:'sun', x:'<b>LX Day Shift 5</b> start: 07:30 on the live Onsite schedule, 11:00 on the 27 Nov PDF.'},
+  {day:'sun', x:'<b>JAMC show call:</b> 18:00 on the Onsite schedule, 19:00 on the LineUp sheet.'},
 ];
 
 /* ============================== HELPERS ============================== */
@@ -548,7 +556,7 @@ function renderOverview(){
   const floors = [
     {d:'Fri 4 Dec · 22:35', n:'Sleaford Mods', x:"Build on the wing. 8x lighting package risers 4'×2' low. HOD Sze F + 4 crew. Programming Sat 02:00 – 04:00.", band:'sm'},
     {d:'Sat 5 Dec · 22:35', n:'The Jesus and Mary Chain', x:'Build on stage after Cheer Chen. HOD Sze F + 4 crew. Paid by CF.', band:'jm'},
-    {d:'Sofi Tukker', n:'Extra LX / floor package', x:"Paid by artist. DJ table 24'W × 4'D × 4'H with 2 stairs. Build time not on the schedule yet.", band:'st'},
+    {d:'Fri 4 Dec · 07:30 – 08:30', n:'Sofi Tukker: fog jet (SFX)', x:"Load in and set up before soundcheck. No extra LX / floor package any more (LineUp sheet now says No).", band:'st'},
   ];
   const days = ['fri','sat','sun'];
   return `
@@ -580,7 +588,7 @@ function renderOverview(){
         <div class="myrow" data-goto="${id}" data-band="${b.id}"><span class="t">${rng(...b.show)}</span><span class="n">${esc(b.name)}</span><span class="m">${b.co ? 'Line check ' + b.co[0] : 'On stage ' + b.stage[0]}</span></div>`).join('')}</div>`;
     }).join('')}</div>
 
-    <h2 class="sec">Floor packages</h2>
+    <h2 class="sec">Floor packages &amp; SFX</h2>
     <div class="grid2">${floors.map(f => `
       <div class="pcard flr" data-goto="${bandById(f.band).day}" data-band="${f.band}">
         <div class="when">${esc(f.d)}</div>
